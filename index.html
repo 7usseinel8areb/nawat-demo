@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>نواة — قاعدة SaaS على .NET 10 مكتوبة بالعربي</title>
+<link rel="icon" href="data:," />
+<style>
+:root{
+  --bg:#0a0b0d; --bg2:#0d0f12; --panel:#11151a; --panel2:#151a20; --line:#1f262e;
+  --gold:#e6b34a; --gold2:#f2c96b; --ink:#eceef1; --muted:#8d949e; --dim:#5f6874;
+  --ok:#4ea884;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI","IBM Plex Sans Arabic","Noto Sans Arabic","Cairo",Tahoma,Arial,sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.mono{font-family:"Cascadia Code","JetBrains Mono",Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(10,11,13,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:22px;height:64px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:20px}
+.mark{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,var(--gold2),var(--gold));color:#231a06;font-weight:900;font-size:13px}
+nav.links{display:flex;gap:20px;font-size:13.5px;color:var(--muted)}
+nav.links a:hover{color:var(--ink)}
+.hright{margin-inline-start:auto;display:flex;align-items:center;gap:9px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;border:0;color:var(--muted);font:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
+.seg button.on{background:#2a2113;color:var(--gold2)}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:9px;padding:9px 15px;font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.btn:hover{border-color:#2c353f}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1d1503}
+.btn.gold:hover{background:var(--gold2)}
+.btn.big{padding:13px 24px;font-size:15px}
+
+/* hero */
+.hero{padding:64px 0 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:44px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid #2b2416;background:#161208;color:var(--gold2);
+  border-radius:999px;padding:5px 13px;font-size:11px;letter-spacing:.14em;margin-bottom:20px}
+h1{font-size:clamp(30px,4.1vw,50px);line-height:1.28;margin:0 0 18px;font-weight:800;letter-spacing:-.015em}
+h1 .g{color:var(--gold)}
+.lead{color:#aeb5be;font-size:16.5px;max-width:520px;margin:0 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:12px;margin-top:16px}
+.meta span::before{content:"•";margin-inline-end:6px;color:#3b434d}
+
+/* code card */
+.code{background:linear-gradient(180deg,#14181e,#101418);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);direction:ltr}
+.code .bar{display:flex;align-items:center;gap:6px;padding:11px 14px;border-bottom:1px solid var(--line);color:var(--dim);font-size:11.5px}
+.code .bar i{width:9px;height:9px;border-radius:50%;background:#2a3138;display:block}
+.code pre{margin:0;padding:16px 18px;font-family:"Cascadia Code","JetBrains Mono",Consolas,monospace;font-size:12.4px;line-height:1.85;color:#c9d1d9;overflow:auto}
+.code .c{color:#5d6b7a}.code .k{color:#e6b34a}.code .t{color:#79b8ff}.code .s{color:#8ddb9f}.code .a{color:#d7a3ff}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:26px 18px;text-align:center;border-inline-end:1px solid var(--line)}
+.stat:last-child{border-inline-end:0}
+.stat b{display:block;font-size:22px;font-weight:800}
+.stat span{color:var(--dim);font-size:12px}
+
+/* browser mock */
+.mock{margin:46px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0f1216}
+.mock .chrome{display:flex;align-items:center;gap:7px;padding:9px 13px;background:#151a20;border-bottom:1px solid var(--line)}
+.mock .chrome i{width:9px;height:9px;border-radius:50%}
+.mock .url{margin-inline-start:14px;background:#0d1116;border:1px solid var(--line);border-radius:6px;color:var(--dim);
+  font-size:11.5px;padding:3px 12px;flex:1;text-align:center;direction:ltr}
+.screen{display:grid;grid-template-columns:1fr 210px;background:#faf6ee;color:#1b1d21;min-height:330px}
+.screen .side{background:#14181d;color:#d9dde2;padding:16px 12px;order:2}
+.screen .side .brand{display:flex;align-items:center;gap:7px;font-weight:800;margin-bottom:16px;font-size:13px}
+.screen .side .item{padding:7px 9px;border-radius:7px;font-size:11.5px;color:#9aa1a9;margin-bottom:2px}
+.screen .side .item.on{background:#232a33;color:#fff}
+.screen .body{padding:16px 18px;order:1}
+.screen .h{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.screen .h b{font-size:15px}
+.screen .tag{border:1px solid #e3dccd;border-radius:999px;font-size:9.5px;padding:2px 8px;color:#6d6a63}
+.screen .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.screen .kpi{background:#fffdf8;border:1px solid #e9e2d3;border-radius:9px;padding:9px 11px}
+.screen .kpi span{display:block;color:#6d6a63;font-size:9.5px}
+.screen .kpi b{font-size:17px}
+.screen .kpi em{font-style:normal;color:#2f8f6b;font-size:9px}
+.screen .chart{display:flex;align-items:flex-end;gap:6px;height:86px;background:#fffdf8;border:1px solid #e9e2d3;border-radius:9px;padding:10px}
+.screen .chart i{flex:1;background:linear-gradient(180deg,#dcae5c,#c2913c);border-radius:4px 4px 2px 2px}
+.screen .rows{background:#fffdf8;border:1px solid #e9e2d3;border-radius:9px;margin-top:9px;overflow:hidden}
+.screen .row{display:flex;align-items:center;gap:8px;padding:7px 11px;font-size:10.5px;border-bottom:1px solid #f1ebdd}
+.screen .row:last-child{border-bottom:0}
+.screen .row .pill{background:#eef6f1;color:#2f8f6b;border-radius:999px;padding:1px 7px;font-size:9px;margin-inline-start:auto}
+
+/* sections */
+section{padding:70px 0}
+.kick{color:var(--gold);font-size:11.5px;letter-spacing:.18em;margin-bottom:12px}
+h2{font-size:clamp(23px,2.7vw,33px);line-height:1.4;margin:0 0 14px;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:15px;max-width:640px;margin:0 0 30px}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:22px}
+.card h3{font-size:15.5px;margin:0 0 8px;font-weight:700}
+.card p{color:var(--muted);font-size:13.5px;margin:0}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.feat b{display:block;font-size:14px;margin-bottom:6px}
+.feat span{color:var(--muted);font-size:12.5px}
+.feat .num{color:var(--gold);font-size:10.5px;letter-spacing:.14em;display:block;margin-bottom:8px}
+
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:13px 15px;text-align:start;font-size:13px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px;background:var(--panel2)}
+tr:last-child td{border-bottom:0}
+td.us{color:var(--gold2);font-weight:700}
+.fn{color:var(--dim);font-size:11.5px;margin-top:12px}
+
+.files{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.file{display:flex;align-items:center;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line);font-size:13.5px}
+.file:last-child{border-bottom:0}
+.file .n{color:var(--gold);font-size:11.5px;width:24px;flex:none}
+.file .nm{font-weight:600}
+.file .d{color:var(--muted);font-size:12.5px;margin-inline-start:auto;text-align:end}
+
+.price{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.pcard{background:linear-gradient(180deg,#151a20,#101418);border:1px solid var(--line);border-radius:16px;padding:26px}
+.pcard.hi{border-color:#3a2f1a;box-shadow:0 0 0 1px rgba(230,179,74,.18),0 24px 60px rgba(0,0,0,.4)}
+.pcard .tag{font-size:10.5px;letter-spacing:.16em;color:var(--gold);margin-bottom:10px}
+.pcard .amt{font-size:40px;font-weight:800;letter-spacing:-.02em}
+.pcard .amt small{font-size:13px;color:var(--muted);font-weight:500}
+.pcard ul{list-style:none;padding:0;margin:18px 0 22px;color:#b9c0c9;font-size:13.5px}
+.pcard li{padding:6px 0;border-top:1px solid #1a2027}
+.pcard li::before{content:"✓";color:var(--gold);margin-inline-end:9px}
+
+details{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px 18px;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"+";color:var(--gold);margin-inline-end:10px}
+details[open] summary::before{content:"−"}
+details p{color:var(--muted);font-size:13.5px;margin:10px 0 0}
+
+.final{text-align:center;padding:80px 0;border-top:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--dim);font-size:12px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+footer .r{margin-inline-start:auto;display:flex;gap:16px}
+
+html[dir="rtl"] .hero > .code{order:2}
+@media(max-width:900px){
+  .hbar{gap:10px}.btn{padding:7px 11px;font-size:12px}.logo{font-size:17px}.hero .code{order:2}
+  .hero{grid-template-columns:1fr;gap:30px;padding-top:38px}
+  .cards3,.grid9,.price,.stats{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  nav.links{display:none}
+  .screen{grid-template-columns:1fr}
+  .screen .side{display:none}
+  .stat{border-inline-end:0;border-bottom:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hbar">
+    <a class="logo" href="#top"><span class="mark">ن</span><span data-ar="نواة" data-en="Nawat">نواة</span></a>
+    <nav class="links">
+      <a href="#why" data-ar="ليه نواة" data-en="Why Nawat">ليه نواة</a>
+      <a href="#mirrors" data-ar="المرايا" data-en="What is inside">المرايا</a>
+      <a href="#compare" data-ar="المقارنة" data-en="Compare">المقارنة</a>
+      <a href="#inside" data-ar="اللي جوه" data-en="Files">اللي جوه</a>
+      <a href="#pricing" data-ar="السعر" data-en="Price">السعر</a>
+      <a href="#faq" data-ar="أسئلة" data-en="FAQ">أسئلة</a>
+    </nav>
+    <div class="hright">
+      <div class="seg">
+        <button id="btn-ar" class="on" onclick="setLang('ar')">AR</button>
+        <button id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+      <a class="btn" href="demo.html" data-ar="الديمو" data-en="Demo">الديمو</a>
+      <a class="btn gold" href="https://halghryb.gumroad.com/l/nawat" data-ar="اشتري — $199" data-en="Buy — $199" target="_blank" rel="noopener noreferrer">اشتري — $199</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap">
+  <div class="hero">
+    <div class="code">
+      <div class="bar"><i></i><i></i><i></i><span style="margin-inline-start:8px">Program.cs</span></div>
+<pre><span class="c">// everything a tenant needs, one call</span>
+builder.Services
+    .<span class="a">AddNawatTenancy</span>(o => o.Strategy = <span class="t">TenantStrategy</span>.Subdomain)
+    .<span class="a">AddNawatIdentity</span>()
+    .<span class="a">AddNawatBilling</span>&lt;<span class="t">PaymobGateway</span>&gt;()
+    .<span class="a">AddNawatLocalization</span>(<span class="s">"ar"</span>, <span class="s">"en"</span>);
+
+<span class="c">// and in any DbContext:</span>
+modelBuilder.<span class="a">ApplyTenantFilters</span>();  <span class="c">// no row leaks</span>
+
+<span class="c">// a feature your plan controls:</span>
+[<span class="t">RequireFeature</span>(<span class="s">"reports"</span>)]
+<span class="k">public</span> <span class="t">IActionResult</span> <span class="a">Reports</span>() => <span class="a">View</span>();</pre>
+    </div>
+
+    <div>
+      <div class="badge"><span data-ar="بدون DOCKER · ASP.NET CORE 10 · SQL SERVER" data-en="NO DOCKER · ASP.NET CORE 10 · SQL SERVER">بدون DOCKER · ASP.NET CORE 10 · SQL SERVER</span></div>
+      <h1>
+        <span data-ar="نواة SaaS مكتوبة" data-en="A SaaS base written">نواة SaaS مكتوبة</span><br />
+        <span class="g" data-ar="بالعربي من أول سطر." data-en="for Arabic from line one.">بالعربي من أول سطر.</span>
+      </h1>
+      <p class="lead" data-ar="تعدد مستأجرين، صلاحيات، خطط وحدود، ربط دفع، سجل تدقيق، وإيميلات بلغتين — كله مبني وجاهز. عربي وإنجليزي باتجاه صح (RTL)، على SQL Server، ومن غير Docker في أي خطوة. تبدأ من منطق شغلك، مش من السباكة."
+         data-en="Multi-tenancy, permissions, plans and limits, billing, audit log, and bilingual emails — built and working. Arabic and English with a correct RTL direction, on SQL Server, with no Docker anywhere. You start from your business logic, not the plumbing.">تعدد مستأجرين، صلاحيات، خطط وحدود، ربط دفع، سجل تدقيق، وإيميلات بلغتين — كله مبني وجاهز. عربي وإنجليزي باتجاه صح (RTL)، على SQL Server، ومن غير Docker في أي خطوة. تبدأ من منطق شغلك، مش من السباكة.</p>
+      <div class="cta">
+        <a class="btn gold big" href="https://halghryb.gumroad.com/l/nawat" data-ar="اشتري الجزمة — $199" data-en="Buy the kit — $199" target="_blank" rel="noopener noreferrer">اشتري الجزمة — $199</a>
+        <a class="btn big" href="demo.html" data-ar="افتح الديمو التفاعلي ←" data-en="Open the live demo →">افتح الديمو التفاعلي ←</a>
+      </div>
+      <div class="meta">
+        <span data-ar="كود C# كامل" data-en="Full C# source">كود C# كامل</span>
+        <span data-ar="دفعة واحدة" data-en="One payment">دفعة واحدة</span>
+        <span data-ar="تحديثات ١٢ شهر" data-en="12 months of updates">تحديثات ١٢ شهر</span>
+        <span data-ar="استرداد ١٤ يوم" data-en="14-day refund">استرداد ١٤ يوم</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b>.NET 10 LTS.</b><span data-ar="مدعوم لحد نوفمبر ٢٠٢٨" data-en="Supported to November 2028">مدعوم لحد نوفمبر ٢٠٢٨</span></div>
+    <div class="stat"><b>Docker 0</b><span data-ar="IIS أو Azure أو سيرفر عادي" data-en="IIS, Azure, or a plain server">IIS أو Azure أو سيرفر عادي</span></div>
+    <div class="stat"><b>SQL Server</b><span data-ar="مش Postgres" data-en="Not Postgres">مش Postgres</span></div>
+    <div class="stat"><b>AR / EN</b><span data-ar="كود واحد، اتجاهين" data-en="One codebase, two directions">كود واحد، اتجاهين</span></div>
+  </div>
+
+  <div class="mock">
+    <div class="chrome">
+      <i style="background:#e0655a"></i><i style="background:#e0b64a"></i><i style="background:#4ea884"></i>
+      <span class="url">acme.nawat.app/admin/dashboard?lang=ar</span>
+    </div>
+    <div class="screen">
+      <div class="body">
+        <div class="h"><b data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</b><span class="tag">ar-EG · RTL</span></div>
+        <div class="kpis">
+          <div class="kpi"><span data-ar="مستأجرون نشطون" data-en="Active tenants">مستأجرون نشطون</span><b>124</b><em>+6</em></div>
+          <div class="kpi"><span data-ar="إيراد ديسمبر" data-en="December revenue">إيراد ديسمبر</span><b>$4,820</b><em>+12%</em></div>
+          <div class="kpi"><span data-ar="مستخدمون" data-en="Users">مستخدمون</span><b>876</b><em>+41</em></div>
+        </div>
+        <div class="chart">
+          <i style="height:42%"></i><i style="height:58%"></i><i style="height:36%"></i><i style="height:66%"></i>
+          <i style="height:74%"></i><i style="height:52%"></i><i style="height:80%"></i><i style="height:61%"></i>
+        </div>
+        <div class="rows">
+          <div class="row"><span>Nile Accounting</span><span class="mono">nile.nawat.app</span><span class="pill" data-ar="نشط" data-en="Active">نشط</span></div>
+          <div class="row"><span>Gulf Logistics</span><span class="mono">gulf.nawat.app</span><span class="pill" data-ar="تجريبي" data-en="Trial">تجريبي</span></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="brand"><span class="mark">ن</span><span data-ar="نواة" data-en="Nawat">نواة</span></div>
+        <div class="item on" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</div>
+        <div class="item" data-ar="المستأجرون" data-en="Tenants">المستأجرون</div>
+        <div class="item" data-ar="المستخدمون والأدوار" data-en="Users and roles">المستخدمون والأدوار</div>
+        <div class="item" data-ar="الخطط والحدود" data-en="Plans and limits">الخطط والحدود</div>
+        <div class="item" data-ar="الفواتير" data-en="Invoices">الفواتير</div>
+        <div class="item" data-ar="سجل التدقيق" data-en="Audit log">سجل التدقيق</div>
+        <div class="item" data-ar="الإعدادات" data-en="Settings">الإعدادات</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="why">
+  <div class="wrap">
+    <div class="kick" data-ar="ليه نواة" data-en="WHY NAWAT">ليه نواة</div>
+    <h2 data-ar="أغلب اللي بيتباع دلوقتي اتبنى قبل ٢٠٢٣، ومحدش فيهم فكر في العربي."
+        data-en="Most of what is on sale today was built before 2023, and none of them thought about Arabic.">أغلب اللي بيتباع دلوقتي اتبنى قبل ٢٠٢٣، ومحدش فيهم فكر في العربي.</h2>
+    <p class="sub" data-ar="نسخة واحدة وبطريقة صح." data-en="One version, done properly.">نسخة واحدة وبطريقة صح.</p>
+    <div class="cards3">
+      <div class="card">
+        <h3 data-ar="مفيش Docker، خالص." data-en="No Docker. At all.">مفيش Docker، خالص.</h3>
+        <p data-ar="النشر على IIS أو Azure App Service أو سيرفر عادي. ملف publish واحد، مفيش images ولا compose ولا daemon على السيرفر." data-en="Deploy to IIS, Azure App Service, or a plain server. One publish folder, no images, no compose, no daemon on the box.">النشر على IIS أو Azure App Service أو سيرفر عادي. ملف publish واحد، مفيش images ولا compose ولا daemon على السيرفر.</p>
+      </div>
+      <div class="card">
+        <h3 data-ar="دعم عربي من غير forks." data-en="Arabic support without forks.">دعم عربي من غير forks.</h3>
+        <p data-ar="RTL في الفورمز والجداول والتقويم، والترجمة من ملفات JSON تقدر تعدّلها بنفسك من غير rebuild." data-en="RTL in forms, tables and dates, and translations in JSON files you can edit without a rebuild.">RTL في الفورمز والجداول والتقويم، والترجمة من ملفات JSON تقدر تعدّلها بنفسك من غير rebuild.</p>
+      </div>
+      <div class="card">
+        <h3 data-ar="مبني على .NET 10 LTS مش نسخة قديمة." data-en="Built on .NET 10 LTS, not an old version.">مبني على .NET 10 LTS مش نسخة قديمة.</h3>
+        <p data-ar="دعم رسمي لحد نوفمبر ٢٠٢٨. مش هتبيع لحد حاجة خلص دعمها وأنت مش واخد بالك." data-en="Official support to November 2028. You are not selling someone a framework that went out of support.">دعم رسمي لحد نوفمبر ٢٠٢٨. مش هتبيع لحد حاجة خلص دعمها وأنت مش واخد بالك.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="mirrors" style="background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="kick" data-ar="المرايا" data-en="WHAT IS INSIDE">المرايا</div>
+    <h2 data-ar="تسع حاجات موجودة في كل SaaS معروفة — مرة واحدة وبطريقة صح."
+        data-en="Nine things every real SaaS needs — done once, done properly.">تسع حاجات موجودة في كل SaaS معروفة — مرة واحدة وبطريقة صح.</h2>
+    <p class="sub" data-ar="مش نسخة ناقصة ولا كل حاجة في ملف واحد. كل جزء في مكانه وبيتحاكي مع اللي جنبه."
+       data-en="Not a half-finished sample, and not everything in one file. Each part sits where it belongs and works with the rest.">مش نسخة ناقصة ولا كل حاجة في ملف واحد. كل جزء في مكانه وبيتحاكي مع اللي جنبه.</p>
+    <div class="grid9">
+      <div class="feat"><span class="num">01</span><b data-ar="تعدد مستأجرين على الـ DB" data-en="Multi-tenancy in the database">تعدد مستأجرين على الـ DB</b><span data-ar="عزل على مستوى الاستعلام، مش على مستوى الشاشة." data-en="Isolation at the query level, not the screen level.">عزل على مستوى الاستعلام، مش على مستوى الشاشة.</span></div>
+      <div class="feat"><span class="num">02</span><b data-ar="عزل بالـ subdomain أو الـ claim" data-en="Subdomain or claim resolution">عزل بالـ subdomain أو الـ claim</b><span data-ar="المستأجر بيتحدد من النطاق أو من التوكن، وفلتر واحد بيغطي الكل." data-en="The tenant comes from the host or the token, and one filter covers everything.">المستأجر بيتحدد من النطاق أو من التوكن، وفلتر واحد بيغطي الكل.</span></div>
+      <div class="feat"><span class="num">03</span><b data-ar="صلاحيات وأدوار" data-en="Permissions and roles">صلاحيات وأدوار</b><span data-ar="سياسات بالصلاحية، مش if متكرر في الكنترولر." data-en="Policies per permission, not repeated ifs in controllers.">سياسات بالصلاحية، مش if متكرر في الكنترولر.</span></div>
+      <div class="feat"><span class="num">04</span><b data-ar="خطط وحدود واستهلاك" data-en="Plans, limits, usage">خطط وحدود واستهلاك</b><span data-ar="الخطة بتحدد المستخدمين والتخزين وAPI والميزات اللي بتفتح." data-en="The plan sets users, storage, API calls and which features open.">الخطة بتحدد المستخدمين والتخزين وAPI والميزات اللي بتفتح.</span></div>
+      <div class="feat"><span class="num">05</span><b data-ar="دفع بإنستنتريكس" data-en="Billing behind an interface">دفع بإنستنتريكس</b><span data-ar="Paymob جاهز، webhook موقّع ومكرر الأمان، وبيبني فاتورة." data-en="Paymob wired, a signed and idempotent webhook, and an invoice on the way back.">Paymob جاهز، webhook موقّع ومكرر الأمان، وبيبني فاتورة.</span></div>
+      <div class="feat"><span class="num">06</span><b data-ar="سجل تدقيق كامل" data-en="A complete audit log">سجل تدقيق كامل</b><span data-ar="interceptor على SaveChanges، مش log يدوي في كل مكان." data-en="A SaveChanges interceptor, not hand-written logging in every action.">interceptor على SaveChanges، مش log يدوي في كل مكان.</span></div>
+      <div class="feat"><span class="num">07</span><b data-ar="دخول وأمان" data-en="Sign-in and security">دخول وأمان</b><span data-ar="Identity، قفل بعد محاولات، توكنات، و2FA جاهزة للتوسيع." data-en="Identity, lockout, tokens, and 2FA ready to switch on.">Identity، قفل بعد محاولات، توكنات، و2FA جاهزة للتوسيع.</span></div>
+      <div class="feat"><span class="num">08</span><b data-ar="عربي وإنجليزي كامل" data-en="Full Arabic and English">عربي وإنجليزي كامل</b><span data-ar="RTL حقيقي في الفورمز والجداول، وأرقام وتواريخ بلغة المستخدم." data-en="Real RTL in forms and tables, with numbers and dates in the user language.">RTL حقيقي في الفورمز والجداول، وأرقام وتواريخ بلغة المستخدم.</span></div>
+      <div class="feat"><span class="num">09</span><b data-ar="لوحة إدارة للمضيف" data-en="A host console">لوحة إدارة للمضيف</b><span data-ar="شاشة واحدة لكل العملاء: المستأجرين، الخطط، الفواتير، والتدقيق." data-en="One screen for every customer: tenants, plans, invoices, audit.">شاشة واحدة لكل العملاء: المستأجرين، الخطط، الفواتير، والتدقيق.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="wrap">
+    <div class="kick" data-ar="المقارنة" data-en="COMPARISON">المقارنة</div>
+    <h2 data-ar="نقارن مع .NET، كويسة، بس ولا واحدة معمولة للعربي."
+        data-en="Compared with the other .NET kits. They are good. None of them is built for Arabic.">نقارن مع .NET، كويسة، بس ولا واحدة معمولة للعربي.</h2>
+    <p class="sub" data-ar="الجدول مبني من صفحة كل منتج نفسه، مقروءة يوم ٢٥ ديسمبر ٢٠٢٦. «مش مذكور» معناها إن المنتج مش بيقول، مش بالضرورة إن الكود ناقص."
+       data-en="The table is built from each product page, read on 25 December 2026. Not mentioned means the product does not say, not that the code lacks it.">الجدول مبني من صفحة كل منتج نفسه، مقروءة يوم ٢٥ ديسمبر ٢٠٢٦. «مش مذكور» معناها إن المنتج مش بيقول، مش بالضرورة إن الكود ناقص.</p>
+    <table>
+      <thead>
+      <tr>
+        <th data-ar="البند" data-en="Item">البند</th>
+        <th data-ar="نواة" data-en="Nawat">نواة</th>
+        <th>ArgiCore</th>
+        <th>DotnetPlate</th>
+        <th>aspnano</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr><td data-ar="السعر" data-en="Price">السعر</td><td class="us">$199</td><td>$399</td><td>$249</td><td>$149 (عرض)</td></tr>
+      <tr><td data-ar="اللغة" data-en="Language">اللغة</td><td class="us" data-ar="عربي + إنجليزي RTL" data-en="Arabic + English RTL">عربي + إنجليزي RTL</td><td data-ar="إنجليزي" data-en="English">إنجليزي</td><td data-ar="إنجليزي" data-en="English">إنجليزي</td><td data-ar="إنجليزي" data-en="English">إنجليزي</td></tr>
+      <tr><td data-ar="تعدد المستأجرين" data-en="Multi-tenancy">تعدد المستأجرين</td><td class="us" data-ar="نعم، فلتر على الـ DB" data-en="Yes, a database filter">نعم، فلتر على الـ DB</td><td data-ar="نعم" data-en="Yes">نعم</td><td data-ar="نعم" data-en="Yes">نعم</td><td data-ar="نعم" data-en="Yes">نعم</td></tr>
+      <tr><td>SQL Server</td><td class="us" data-ar="نعم" data-en="Yes">نعم</td><td data-ar="نعم" data-en="Yes">نعم</td><td data-ar="Postgres" data-en="Postgres">Postgres</td><td data-ar="Postgres" data-en="Postgres">Postgres</td></tr>
+      <tr><td>Docker</td><td class="us" data-ar="مش مطلوب" data-en="Not required">مش مطلوب</td><td data-ar="مش مطلوب" data-en="Not required">مش مطلوب</td><td data-ar="مطلوب" data-en="Required">مطلوب</td><td data-ar="مطلوب" data-en="Required">مطلوب</td></tr>
+      <tr><td data-ar="إصدار .NET" data-en=".NET version">إصدار .NET</td><td class="us">.NET 10 LTS</td><td>.NET 10</td><td>.NET 8</td><td>.NET 9</td></tr>
+      <tr><td data-ar="الدفع" data-en="Payments">الدفع</td><td class="us">Paymob + Stripe</td><td>Stripe</td><td>Stripe</td><td>Stripe</td></tr>
+      </tbody>
+    </table>
+    <p class="fn" data-ar="* aspnano سعره ١٤٩ دولار في العرض و٢٩٩ في القائمة. الأسعار كلها من صفحات المنتجات نفسها في نفس اليوم."
+       data-en="* aspnano is $149 on promotion and $299 list. All prices are from the products own pages on the same day.">* aspnano سعره ١٤٩ دولار في العرض و٢٩٩ في القائمة. الأسعار كلها من صفحات المنتجات نفسها في نفس اليوم.</p>
+  </div>
+</section>
+
+<section id="inside" style="background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="kick" data-ar="اللي جوه" data-en="THE FILES">اللي جوه</div>
+    <h2 data-ar="ملف واحد. كل اللي بيقوله بيفتحلك." data-en="One folder. Everything it claims opens for you.">ملف واحد. كل اللي بيقوله بيفتحلك.</h2>
+    <p class="sub" data-ar="أربع طبقات: Domain وApplication وInfrastructure وWeb. تقدر تقرأها في يوم واحد."
+       data-en="Four layers: Domain, Application, Infrastructure, Web. You can read all of it in a day.">أربع طبقات: Domain وApplication وInfrastructure وWeb. تقدر تقرأها في يوم واحد.</p>
+    <div class="files">
+      <div class="file"><span class="n">01</span><span class="nm mono">Program.cs</span><span class="d" data-ar="التجميع كله في ٤٠ سطر" data-en="The whole wiring in 40 lines">التجميع كله في ٤٠ سطر</span></div>
+      <div class="file"><span class="n">02</span><span class="nm mono">NawatDbContext.cs</span><span class="d" data-ar="فلتر المستأجر بيتطبق بالواجهة" data-en="The tenant filter, applied by interface">فلتر المستأجر بيتطبق بالواجهة</span></div>
+      <div class="file"><span class="n">03</span><span class="nm mono">Migrations/ + 001-initial.sql</span><span class="d" data-ar="سكربت SQL Server جاهز للـ DBA" data-en="A SQL Server script ready for the DBA">سكربت SQL Server جاهز للـ DBA</span></div>
+      <div class="file"><span class="n">04</span><span class="nm mono">TenantResolutionMiddleware.cs</span><span class="d" data-ar="subdomain، هيدر، أو claim" data-en="Subdomain, header, or claim">subdomain، هيدر، أو claim</span></div>
+      <div class="file"><span class="n">05</span><span class="nm mono">AuditInterceptor.cs</span><span class="d" data-ar="بيسجل كل تغيير في نفس الترانزاكشن" data-en="Records every change in the same transaction">بيسجل كل تغيير في نفس الترانزاكشن</span></div>
+      <div class="file"><span class="n">06</span><span class="nm mono">FeatureService.cs</span><span class="d" data-ar="ميزات الخطة بتحكم الصفحات" data-en="Plan features gate the pages">ميزات الخطة بتحكم الصفحات</span></div>
+      <div class="file"><span class="n">07</span><span class="nm mono">PaymobGateway.cs</span><span class="d" data-ar="HMAC-SHA512 موقّع ومتحقق" data-en="HMAC-SHA512 signed and verified">HMAC-SHA512 موقّع ومتحقق</span></div>
+      <div class="file"><span class="n">08</span><span class="nm mono">Resources/ar.json · en.json</span><span class="d" data-ar="ترجمة من غير rebuild" data-en="Translations without a rebuild">ترجمة من غير rebuild</span></div>
+      <div class="file"><span class="n">09</span><span class="nm mono">nawat.css</span><span class="d" data-ar="خصائص منطقية، RTL وLTR من ملف واحد" data-en="Logical properties, RTL and LTR from one file">خصائص منطقية، RTL وLTR من ملف واحد</span></div>
+      <div class="file"><span class="n">10</span><span class="nm mono">Views/</span><span class="d" data-ar="٧ شاشات إدارة شغالة" data-en="Seven working admin screens">٧ شاشات إدارة شغالة</span></div>
+      <div class="file"><span class="n">11</span><span class="nm mono">docs/quickstart-ar.md</span><span class="d" data-ar="شرح بالعربي خطوة بخطوة" data-en="Step by step, in Arabic">شرح بالعربي خطوة بخطوة</span></div>
+      <div class="file"><span class="n">12</span><span class="nm mono">docs/tenancy.md</span><span class="d" data-ar="إزاي تضيف كيان معزول بنفسك" data-en="How to add your own isolated entity">إزاي تضيف كيان معزول بنفسك</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="kick" data-ar="السعر" data-en="PRICING">السعر</div>
+    <h2 data-ar="دفعة واحدة. مفيش اشتراك ولا حساب كراسي." data-en="One payment. No subscription, no seat counting.">دفعة واحدة. مفيش اشتراك ولا حساب كراسي.</h2>
+    <p class="sub" data-ar="الترخيص بيغطي منتج واحد وفريق واحد، وعدد السيرفرات مفتوح."
+       data-en="The licence covers one product and one team, with unlimited environments.">الترخيص بيغطي منتج واحد وفريق واحد، وعدد السيرفرات مفتوح.</p>
+    <div class="price">
+      <div class="pcard hi">
+        <div class="tag" data-ar="ترخيص فردي" data-en="SINGLE LICENCE">ترخيص فردي</div>
+        <div class="amt">$199 <small data-ar="دفعة واحدة" data-en="one time">دفعة واحدة</small></div>
+        <ul>
+          <li data-ar="الكود المصدري كامل (C# وRazor وCSS)" data-en="Full source (C#, Razor, CSS)">الكود المصدري كامل (C# وRazor وCSS)</li>
+          <li data-ar="منتج واحد، بيئات غير محدودة" data-en="One product, unlimited environments">منتج واحد، بيئات غير محدودة</li>
+          <li data-ar="تحديثات ١٢ شهر" data-en="12 months of updates">تحديثات ١٢ شهر</li>
+          <li data-ar="التوثيق بالعربي والإنجليزي" data-en="Docs in Arabic and English">التوثيق بالعربي والإنجليزي</li>
+          <li data-ar="استرداد ١٤ يوم من غير أسئلة" data-en="14-day refund, no questions">استرداد ١٤ يوم من غير أسئلة</li>
+        </ul>
+        <a class="btn gold big" style="width:100%;justify-content:center" href="https://halghryb.gumroad.com/l/nawat" data-ar="اشتري — $199" data-en="Buy — $199" target="_blank" rel="noopener noreferrer">اشتري — $199</a>
+      </div>
+      <div class="pcard">
+        <div class="tag" data-ar="ترخيص فريق" data-en="TEAM LICENCE">ترخيص فريق</div>
+        <div class="amt">$499 <small data-ar="دفعة واحدة" data-en="one time">دفعة واحدة</small></div>
+        <ul>
+          <li data-ar="كل اللي في الفردي" data-en="Everything in the single licence">كل اللي في الفردي</li>
+          <li data-ar="منتجات غير محدودة داخل شركة واحدة" data-en="Unlimited products inside one company">منتجات غير محدودة داخل شركة واحدة</li>
+          <li data-ar="دعم أولوية على الإيميل لمدة ١٢ شهر" data-en="Priority email support for 12 months">دعم أولوية على الإيميل لمدة ١٢ شهر</li>
+          <li data-ar="مراجعة إعداد الاستئجار معاك" data-en="A tenancy setup review with you">مراجعة إعداد الاستئجار معاك</li>
+        </ul>
+        <a class="btn big" style="width:100%;justify-content:center" href="https://halghryb.gumroad.com/l/nawat" data-ar="اشتري ترخيص الفريق" data-en="Buy the team licence" target="_blank" rel="noopener noreferrer">اشتري ترخيص الفريق</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="background:var(--bg2);border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="kick" data-ar="أسئلة" data-en="FAQ">أسئلة</div>
+    <h2 data-ar="الأسئلة اللي بتتسأل فعلاً." data-en="The questions people actually ask.">الأسئلة اللي بتتسأل فعلاً.</h2>
+    <details open>
+      <summary data-ar="الكود بيتحاكى مع .NET 10 وSQL Server إزاي؟" data-en="How does the code fit .NET 10 and SQL Server?">الكود بيتحاكى مع .NET 10 وSQL Server إزاي؟</summary>
+      <p data-ar="الحل بيستهدف net10.0 وEF Core 10 وSQL Server، والميجريشنز متولدة على SQL Server نفسه. للتطوير المحلي بس فيه مزوّد SQLite عشان تشغّل من غير سيرفر." data-en="The solution targets net10.0, EF Core 10 and SQL Server, and the migrations are generated against SQL Server itself. For local development only there is a SQLite provider so you can run without a server.">الحل بيستهدف net10.0 وEF Core 10 وSQL Server، والميجريشنز متولدة على SQL Server نفسه. للتطوير المحلي بس فيه مزوّد SQLite عشان تشغّل من غير سيرفر.</p>
+    </details>
+    <details>
+      <summary data-ar="الدعم العربي معناه ترجمة وبس؟" data-en="Is the Arabic support just translation?">الدعم العربي معناه ترجمة وبس؟</summary>
+      <p data-ar="لأ. الاتجاه بيتقلب (dir=rtl) والقوالب مكتوبة بخصائص CSS منطقية، فالجداول والفورمز والقوائم بتشتغل صح في الاتجاهين، والأرقام والتواريخ بتتبع لغة المستخدم." data-en="No. Direction flips to RTL and the layout uses CSS logical properties, so tables, forms and menus work in both directions, and numbers and dates follow the user language.">لأ. الاتجاه بيتقلب (dir=rtl) والقوالب مكتوبة بخصائص CSS منطقية، فالجداول والفورمز والقوائم بتشتغل صح في الاتجاهين، والأرقام والتواريخ بتتبع لغة المستخدم.</p>
+    </details>
+    <details>
+      <summary data-ar="أقدر أضيف مستأجر من غير ما ألمس كود؟" data-en="Can I add a tenant without touching code?">أقدر أضيف مستأجر من غير ما ألمس كود؟</summary>
+      <p data-ar="أيوه. من شاشة المستأجرين بحساب مضيف: الاسم، الـ slug، الخطة، وحساب المالك بيتعملوا مرة واحدة." data-en="Yes. From the tenants screen as a host user: name, slug, plan and the owner account are created in one step.">أيوه. من شاشة المستأجرين بحساب مضيف: الاسم، الـ slug، الخطة، وحساب المالك بيتعملوا مرة واحدة.</p>
+    </details>
+    <details>
+      <summary data-ar="الدفع شغال فعلاً ولا stub؟" data-en="Is billing real or a stub?">الدفع شغال فعلاً ولا stub؟</summary>
+      <p data-ar="الواجهة والـ webhook والتحقق من التوقيع والفواتير شغالين. اللي محتاج مفاتيحك هو نداءات إنشاء الطلب عند Paymob، وموثّقة في docs/billing.md." data-en="The interface, the webhook, signature verification and invoices all work. What needs your keys is the order creation call at Paymob, documented in docs/billing.md.">الواجهة والـ webhook والتحقق من التوقيع والفواتير شغالين. اللي محتاج مفاتيحك هو نداءات إنشاء الطلب عند Paymob، وموثّقة في docs/billing.md.</p>
+    </details>
+    <details>
+      <summary data-ar="الاسترداد إزاي؟" data-en="How does the refund work?">الاسترداد إزاي؟</summary>
+      <p data-ar="١٤ يوم من الشراء، بترجع المبلغ كامل من غير أسئلة، وبعدها الترخيص بيتلغي." data-en="14 days from purchase, full refund, no questions, and the licence is revoked.">١٤ يوم من الشراء، بترجع المبلغ كامل من غير أسئلة، وبعدها الترخيص بيتلغي.</p>
+    </details>
+    <details>
+      <summary data-ar="التحديثات لمدة قد إيه؟" data-en="How long do updates last?">التحديثات لمدة قد إيه؟</summary>
+      <p data-ar="١٢ شهر من تاريخ الشراء، وبتشمل إصدارات .NET الجديدة وإصلاحات الأمان. اللي اتحمّل قبل كده بيفضل معاك للأبد." data-en="12 months from purchase, including new .NET releases and security fixes. Whatever you downloaded stays yours forever.">١٢ شهر من تاريخ الشراء، وبتشمل إصدارات .NET الجديدة وإصلاحات الأمان. اللي اتحمل قبل كده بيفضل معاك للأبد.</p>
+    </details>
+    <details>
+      <summary data-ar="فيه نسخة تجريبية؟" data-en="Is there a trial?">فيه نسخة تجريبية؟</summary>
+      <p data-ar="الديمو التفاعلي مفتوح ومجاني وبيشتغل في المتصفح. الكود بيتسلّم بعد الشراء." data-en="The interactive demo is free and runs in your browser. The source is delivered after purchase.">الديمو التفاعلي مفتوح ومجاني وبيشتغل في المتصفح. الكود بيتسلّم بعد الشراء.</p>
+    </details>
+  </div>
+</section>
+
+<div class="final" id="final">
+  <div class="wrap">
+    <h2 data-ar="السعر النهائي بيتحدد من الجزء اللي بعد كده." data-en="The final price is decided by the next part.">السعر النهائي بيتحدد من الجزء اللي بعد كده.</h2>
+    <p class="sub" style="margin:0 auto 26px" data-ar="ابدأ بالديمو. لو الشكل والمنطق مناسبين، خد الكود وابني عليه."
+       data-en="Start with the demo. If the shape and the logic fit, take the code and build on it.">ابدأ بالديمو. لو الشكل والمنطق مناسبين، خد الكود وابني عليه.</p>
+    <a class="btn gold big" href="demo.html" data-ar="افتح الديمو التفاعلي" data-en="Open the live demo">افتح الديمو التفاعلي</a>
+    <a class="btn big" href="https://halghryb.gumroad.com/l/nawat" data-ar="اشتري — $199" data-en="Buy — $199" target="_blank" rel="noopener noreferrer">اشتري — $199</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <footer>
+    <span class="logo" style="font-size:15px"><span class="mark" style="width:20px;height:20px;font-size:11px">ن</span><span data-ar="نواة" data-en="Nawat">نواة</span></span>
+    <span data-ar="نواة — قاعدة SaaS على .NET 10 LTS، بالعربي أولاً." data-en="Nawat — a SaaS base on .NET 10 LTS, Arabic first.">نواة — قاعدة SaaS على .NET 10 LTS، بالعربي أولاً.</span>
+    <span class="r">
+      <a href="demo.html" data-ar="الديمو" data-en="Demo">الديمو</a>
+      <a href="#pricing" data-ar="السعر" data-en="Price">السعر</a>
+      <a href="#faq" data-ar="أسئلة" data-en="FAQ">أسئلة</a>
+    </span>
+  </footer>
+</div>
+</main>
+
+<script>
+function setLang(lang){
+  var html = document.documentElement;
+  html.lang = lang;
+  html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-ar]').forEach(function(el){
+    var v = el.getAttribute('data-' + lang);
+    if (v !== null) el.textContent = v;
+  });
+  document.getElementById('btn-ar').classList.toggle('on', lang === 'ar');
+  document.getElementById('btn-en').classList.toggle('on', lang === 'en');
+  try { localStorage.setItem('nawat.lang', lang); } catch(e){}
+}
+(function(){
+  var saved = null;
+  try { saved = localStorage.getItem('nawat.lang'); } catch(e){}
+  if (saved === 'en') setLang('en');
+})();
+</script>
+</body>
+</html>

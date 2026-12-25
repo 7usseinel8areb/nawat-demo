@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>نواة — ديمو تفاعلي</title>
+<link rel="icon" href="data:," />
+<style>
+:root{
+  --paper:#f7f3ea; --card:#fffdf8; --ink:#1b1d21; --muted:#6d6a63; --line:#e6dfd0;
+  --gold:#c2913c; --gold-soft:#f0d9a8; --side:#14181d; --side2:#1b2027; --sideink:#e8e6e1; --sidemuted:#9aa0a6;
+  --ok:#2f8f6b; --warn:#b7791f; --bad:#b4453a;
+}
+body.dark{
+  --paper:#0f1216; --card:#151a20; --ink:#e9ecef; --muted:#8d949e; --line:#232b34;
+  --gold:#e6b34a; --gold-soft:#3a2f1a; --side:#0b0e12; --side2:#141a21; --sideink:#e8e6e1; --sidemuted:#7d858e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Segoe UI","IBM Plex Sans Arabic","Noto Sans Arabic","Cairo",Tahoma,Arial,sans-serif;
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.mono{font-family:"Cascadia Code","JetBrains Mono",Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{background:var(--side);color:var(--sideink);padding:18px 14px;display:flex;flex-direction:column;height:100vh;position:sticky;top:0}
+.brand{display:flex;align-items:center;gap:9px;padding:0 6px 16px}
+.mark{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#f2c96b,var(--gold));color:#241a06;font-weight:900;font-size:14px}
+.brand b{font-size:18px}
+.brand span.sub{display:block;font-size:9.5px;letter-spacing:.16em;color:var(--sidemuted)}
+.tswitch{background:var(--side2);border:1px solid #262c35;border-radius:9px;padding:9px 11px;margin-bottom:14px}
+.tswitch span{display:block;font-size:10.5px;color:var(--sidemuted)}
+.tswitch b{font-size:13px}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav button{display:flex;align-items:center;gap:9px;background:none;border:0;color:#c6cad0;font:inherit;font-size:13.5px;
+  padding:8px 11px;border-radius:8px;cursor:pointer;text-align:start;width:100%}
+.nav button:hover{background:#1d232b;color:#fff}
+.nav button.on{background:#232a33;color:#fff;font-weight:600}
+.nav .ico{width:16px;text-align:center;opacity:.8;font-size:13px}
+.nav .lock{margin-inline-start:auto;font-size:10px;color:var(--gold);border:1px solid #3a2f1a;border-radius:4px;padding:0 4px}
+.side .foot{margin-top:auto;font-size:10.5px;color:var(--sidemuted);padding:0 6px;line-height:1.7}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:11px 22px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+.crumb{font-size:12.5px;color:var(--muted)}
+.crumb b{color:var(--ink)}
+.top .right{margin-inline-start:auto;display:flex;align-items:center;gap:7px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{background:none;border:0;font:inherit;font-size:11.5px;padding:4px 9px;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--gold-soft);color:var(--ink);font-weight:700}
+.iconbtn{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer;color:var(--muted);font-size:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--gold)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.sm{padding:4px 9px;font-size:11.5px}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--gold-soft);color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:12px}
+
+.content{padding:22px;max-width:1180px;width:100%}
+.head{display:flex;align-items:flex-end;gap:14px;margin-bottom:16px}
+.head h1{font-size:22px;margin:0}
+.head p{margin:0;color:var(--muted);font-size:12.5px}
+.head .a{margin-inline-start:auto;display:flex;gap:7px}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.kpi .k{color:var(--muted);font-size:12px}
+.kpi .v{font-size:24px;font-weight:800;margin-top:4px}
+.kpi .d{font-size:11.5px;color:var(--ok)}
+.kpi .d.warn{color:var(--bad)}
+h3{font-size:14px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse}
+th{text-align:start;font-size:11.5px;color:var(--muted);font-weight:600;padding:9px 11px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(194,145,60,.05)}
+.sub{color:var(--muted);font-size:11.5px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(47,143,107,.12);color:var(--ok)}
+.pill.trial{background:rgba(183,121,31,.14);color:var(--warn)}
+.pill.bad{background:rgba(180,69,58,.14);color:var(--bad)}
+.pill.draft{background:rgba(109,106,99,.14);color:var(--muted)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.bar{height:7px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:999px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:140px}
+.chart .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%}
+.chart .c i{width:100%;background:linear-gradient(180deg,#dcae5c,var(--gold));border-radius:5px 5px 2px 2px;min-height:3px}
+.chart .c span{font-size:9.5px;color:var(--muted)}
+.input,select.input{width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}
+.input:focus{outline:2px solid var(--gold-soft);outline-offset:1px}
+.row{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .nm{font-size:12.5px}
+.row .rt{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.sw{width:34px;height:19px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;border:0;flex:none}
+.sw::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on{background:var(--ok)}
+.sw.on::after{inset-inline-start:17px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.pcard.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-soft)}
+.pcard .amt{font-size:22px;font-weight:800}
+.pcard ul{list-style:none;padding:0;margin:10px 0 0;font-size:12px;color:var(--muted)}
+.pcard li{padding:3px 0}
+
+.drawer{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(620px,92vw);background:var(--card);
+  border-right:1px solid var(--line);transform:translateX(-101%);transition:transform .18s ease;z-index:30;
+  display:flex;flex-direction:column;box-shadow:0 0 60px rgba(0,0,0,.35)}
+.drawer.open{transform:none}
+.drawer .dh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700;font-size:13.5px}
+.drawer pre{margin:0;padding:16px;overflow:auto;flex:1;font-family:"Cascadia Code","JetBrains Mono",Consolas,monospace;
+  font-size:12.5px;line-height:1.85;direction:ltr;text-align:left;color:#c9d1d9;background:#0f1216}
+.drawer .note{padding:10px 16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.scrim{position:fixed;inset:0;background:rgba(10,12,15,.45);z-index:20;display:none}
+.scrim.on{display:block}
+.modal{position:fixed;z-index:40;inset:0;display:none;place-items:center;background:rgba(10,12,15,.45)}
+.modal.on{display:grid}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(420px,92vw)}
+.modal h3{font-size:15px}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.toast{position:fixed;inset-block-end:18px;inset-inline-end:18px;background:var(--side);color:#fff;padding:9px 14px;border-radius:9px;
+  font-size:12.5px;z-index:50;opacity:0;transform:translateY(8px);transition:.2s}
+.toast.on{opacity:1;transform:none}
+.hint{border:1px dashed var(--line);border-radius:10px;padding:9px 12px;font-size:11.5px;color:var(--muted);margin-top:12px}
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{height:auto;position:static;padding:14px}
+  .side .foot{display:none}
+  .g4,.g3,.g2{grid-template-columns:1fr 1fr}
+  .content{padding:14px}
+  .nav{display:grid;grid-template-columns:1fr 1fr}
+  .top{padding:9px 12px;gap:8px;flex-wrap:wrap}
+  .crumb{display:none}
+  .top .right{gap:6px;margin-inline-start:0;width:100%;justify-content:flex-end}
+  .top .right .mono{display:none}
+  .top .btn{padding:5px 9px}
+  .head{flex-wrap:wrap}
+  .head .a{width:100%;margin-inline-start:0}
+  h1{font-size:19px}
+}
+@media(max-width:620px){.g4,.g3,.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><span class="mark">ن</span><span><b data-t="brand">نواة</b><span class="sub">NAWAT DEMO</span></span></div>
+    <div class="tswitch"><span data-t="currentTenant">المستأجر الحالي</span><b data-t="tenantName">النيل للمحاسبة</b></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot" data-t="sideFoot">نسخة تجريبية — البيانات في المتصفح بس.<br />ترجع لصفحة المنتج.</div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div class="crumb"><b data-t="tenantName">النيل للمحاسبة</b> <span data-t="crumbSep">/</span> <span id="crumbPage">لوحة التحكم</span></div>
+      <div class="right">
+        <span class="mono sub">acme.nawat.app</span>
+        <div class="seg">
+          <button id="lang-ar" class="on" onclick="setLang('ar')">AR</button>
+          <button id="lang-en" onclick="setLang('en')">EN</button>
+        </div>
+        <button class="iconbtn" id="themeBtn" onclick="toggleTheme()" title="theme">◐</button>
+        <button class="btn" onclick="openDrawer()"><span class="mono">{ }</span> <span data-t="code">الكود</span></button>
+        <span class="avatar">م</span>
+      </div>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+
+<div class="scrim" id="scrim" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="dh"><span data-t="codeTitle">الكود المسؤول</span><button class="btn sm" style="margin-inline-start:auto" onclick="closeDrawer()">✕</button></div>
+  <pre id="code"></pre>
+  <div class="note" data-t="codeNote">مفيش كود في الكنترولر بيكتب السجل. الـ interceptor بيشوف كل حاجة بتتحفظ.</div>
+</div>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- strings ---------- */
+const S = {
+  ar:{
+    brand:"نواة", currentTenant:"المستأجر الحالي", tenantName:"النيل للمحاسبة",
+    sideFoot:"نسخة تجريبية — البيانات في المتصفح بس.<br />ترجع لصفحة المنتج.",
+    crumbSep:"/", code:"الكود", codeTitle:"الكود المسؤول",
+    codeNote:"مفيش كود في الكنترولر بيكتب السجل. الـ interceptor بيشوف كل حاجة بتتحفظ.",
+    nav_dashboard:"لوحة التحكم", nav_tenants:"المستأجرون", nav_users:"المستخدمون والأدوار",
+    nav_plans:"الخطط والحدود", nav_invoices:"الفواتير", nav_audit:"سجل التدقيق", nav_settings:"الإعدادات",
+    locked:"مقفول",
+    dash_title:"لوحة التحكم", dash_sub:"نفس الصفحة بالعربي والإنجليزي، والأرقام والتواريخ بتتبع لغة المستخدم.",
+    kpi_tenants:"مستأجرون نشطون", kpi_mrr:"إيراد شهري متكرر", kpi_users:"مستخدمون", kpi_overdue:"فواتير متأخرة",
+    thisMonth:"هذا الشهر", across:"في كل المستأجرين", needs:"محتاجة متابعة", allGood:"كله تمام",
+    plan_use:"استهلاك خطة", users:"المستخدمون", storage:"التخزين (جيجا)", api:"نداءات API (ألف)",
+    plan_note:"لما توصل للحد، الصفحة بتعرض دعوة للترقية بدل ما تفشل بصمت.",
+    new_tenants:"مستأجرون جدّد", last:"آخر ما حدث",
+    tenants_title:"المستأجرون", tenants_sub:"كل صف شركة منفصلة. العزل بيحصل في قاعدة البيانات، مش في الشاشة.",
+    new_tenant:"مستأجر جديد", search:"ابحث بالاسم أو الخطة...", all:"الكل", active:"نشط", trial:"تجريبي",
+    col_tenant:"المستأجر", col_plan:"الخطة", col_users:"المستخدمون", col_mrr:"الإيراد الشهري", col_status:"الحالة", col_created:"تاريخ الإنشاء",
+    sign_in_as:"دخول كـ", tenants_count:"مستأجر",
+    users_title:"المستخدمون والأدوار", users_sub:"الأدوار بتحمل صلاحيات، والصلاحيات هي اللي بتتحقق منها الصفحات.",
+    invite:"دعوة مستخدم", col_user:"المستخدم", col_role:"الدور", col_tenant:"المستأجر", col_last:"آخر دخول", col_state:"الحالة",
+    plans_title:"الخطط والحدود", plans_sub:"الخطة بتحدد المستخدمين والتخزين وAPI والميزات اللي بتفتح.",
+    current:"الخطة الحالية", choose:"بدّل لهذه الخطة", features:"خصائص الخطة",
+    features_sub:"المفتاح تحت بيغيّر ميزات المستأجر الحالي فعلاً — وجرّب تفتح «التقارير».",
+    on:"مفتوحة", off:"مقفولة", reports:"التقارير", reportsBody:"الصفحة دي مقفولة بميزة reports. لما تفعّلها من الخصائص بتفتح.",
+    reportsLocked:"الصفحة مقفولة: خطتك مش شاملة reports.", goPlans:"روح للخطط",
+    inv_title:"الفواتير", inv_sub:"كل فاتورة مربوطة بمستأجر، والدفع بيمشي على بوابة الدفع.",
+    col_number:"الرقم", col_amount:"المبلغ", col_due:"الاستحقاق", pay:"ادفع", paid:"مدفوعة", overdue:"متأخرة", draft:"مسودة",
+    set_title:"الإعدادات", set_sub:"بيانات المستأجر والافتراضيات.", set_name:"اسم الشركة", set_lang:"اللغة الافتراضية",
+    set_billing:"بريد الفوترة", save:"حفظ", saved:"تم الحفظ",
+    audit_title:"سجل التدقيق", audit_sub:"كل سطر اتكتب من interceptor على SaveChanges، مش بإيد حد.",
+    col_time:"الوقت", col_actor:"الفاعل", col_action:"العملية", col_entity:"الكيان",
+    add_tenant_title:"مستأجر جديد", name:"الاسم", slug:"الـ slug", plan:"الخطة", create:"إنشاء", cancel:"إلغاء",
+    created:"تم إنشاء المستأجر", invited:"تمت الدعوة", paidToast:"الفاتورة اتعلّمت مدفوعة", switched:"تم تغيير الخطة",
+    hint:"كل زر شغال فعلياً — نفس الصفحة بالعربي والإنجليزي، والأرقام والتواريخ بتتبع لغة المستخدم."
+  },
+  en:{
+    brand:"Nawat", currentTenant:"Current tenant", tenantName:"Nile Accounting",
+    sideFoot:"Demo — state stays in your browser.<br />Back to the product page.",
+    crumbSep:"/", code:"Code", codeTitle:"The code behind it",
+    codeNote:"No controller writes the log by hand. The interceptor sees every save.",
+    nav_dashboard:"Dashboard", nav_tenants:"Tenants", nav_users:"Users & roles",
+    nav_plans:"Plans & limits", nav_invoices:"Invoices", nav_audit:"Audit log", nav_settings:"Settings",
+    locked:"locked",
+    dash_title:"Dashboard", dash_sub:"The same page in Arabic and English, with numbers and dates following the user language.",
+    kpi_tenants:"Active tenants", kpi_mrr:"Monthly recurring revenue", kpi_users:"Users", kpi_overdue:"Overdue invoices",
+    thisMonth:"this month", across:"across all tenants", needs:"needs follow up", allGood:"all clear",
+    plan_use:"Plan consumption", users:"Users", storage:"Storage (GB)", api:"API calls (k)",
+    plan_note:"When a limit is reached the page shows an upgrade invitation instead of failing silently.",
+    new_tenants:"New tenants", last:"Recent activity",
+    tenants_title:"Tenants", tenants_sub:"Each row is a separate company. Isolation happens in the database, not the UI.",
+    new_tenant:"New tenant", search:"Search by name or plan...", all:"All", active:"Active", trial:"Trial",
+    col_tenant:"Tenant", col_plan:"Plan", col_users:"Users", col_mrr:"MRR", col_status:"Status", col_created:"Created",
+    sign_in_as:"Sign in as", tenants_count:"tenants",
+    users_title:"Users & roles", users_sub:"Roles carry permissions, and permissions are what pages check.",
+    invite:"Invite user", col_user:"User", col_role:"Role", col_tenant:"Tenant", col_last:"Last sign-in", col_state:"State",
+    plans_title:"Plans & limits", plans_sub:"The plan sets users, storage, API calls and which features open.",
+    current:"Current plan", choose:"Switch to this plan", features:"Plan features",
+    features_sub:"The switch below really changes the current tenant features - then try opening Reports.",
+    on:"on", off:"off", reports:"Reports", reportsBody:"This page is gated by the reports feature. Turn it on above and it opens.",
+    reportsLocked:"Page locked: your plan does not include reports.", goPlans:"Go to plans",
+    inv_title:"Invoices", inv_sub:"Every invoice belongs to a tenant, and payment goes through the gateway.",
+    col_number:"Number", col_amount:"Amount", col_due:"Due", pay:"Pay", paid:"Paid", overdue:"Overdue", draft:"Draft",
+    set_title:"Settings", set_sub:"Tenant profile and defaults.", set_name:"Company name", set_lang:"Default language",
+    set_billing:"Billing email", save:"Save", saved:"Saved",
+    audit_title:"Audit log", audit_sub:"Every row is written by a SaveChanges interceptor, not by hand.",
+    col_time:"Time", col_actor:"Actor", col_action:"Action", col_entity:"Entity",
+    add_tenant_title:"New tenant", name:"Name", slug:"Slug", plan:"Plan", create:"Create", cancel:"Cancel",
+    created:"Tenant created", invited:"Invitation added", paidToast:"Invoice marked paid", switched:"Plan switched",
+    hint:"Every control works - the same page in Arabic and English, with numbers and dates following the user language."
+  }
+};
+
+/* ---------- state ---------- */
+const seed = () => ({
+  lang:"ar", theme:"light", route:"dashboard", drawer:false,
+  tenant:{ name:"النيل للمحاسبة", nameEn:"Nile Accounting", plan:"growth", email:"billing@nile.co", lang:"ar" },
+  features:{ reports:true, api:true, audit:true, sso:false },
+  tenants:[
+    {name:"النيل للمحاسبة", nameEn:"Nile Accounting", slug:"nile", plan:"growth", users:18, mrr:99, status:"active", created:"2026-03-12"},
+    {name:"مدارس الرواد", nameEn:"Al Rowad Schools", slug:"rowad", plan:"starter", users:7, mrr:29, status:"active", created:"2026-06-02"},
+    {name:"الخليج للخدمات اللوجستية", nameEn:"Gulf Logistics", slug:"gulf", plan:"growth", users:24, mrr:0, status:"trial", created:"2026-12-01"},
+    {name:"عيادة الشفاء", nameEn:"Al Shifa Clinic", slug:"shifa", plan:"starter", users:4, mrr:29, status:"active", created:"2026-09-18"},
+    {name:"البحر للتصدير", nameEn:"Al Bahr Export", slug:"bahr", plan:"enterprise", users:41, mrr:249, status:"active", created:"2025-11-05"}
+  ],
+  users:[
+    {email:"mona@nile.co", role:"Owner", tenant:"nile", last:"2026-12-25 13:52", active:true},
+    {email:"ahmed@rowad.sa", role:"Owner", tenant:"rowad", last:"2026-12-24 09:14", active:true},
+    {email:"khaled@gulf.sa", role:"Admin", tenant:"gulf", last:"2026-12-23 18:02", active:true},
+    {email:"sara@shifa.eg", role:"Owner", tenant:"shifa", last:"2026-12-22 11:40", active:true},
+    {email:"omar@bahr.eg", role:"Owner", tenant:"bahr", last:"2026-12-25 08:30", active:true},
+    {email:"hala@nile.co", role:"Member", tenant:"nile", last:"2026-12-19 15:11", active:false}
+  ],
+  invoices:[
+    {number:"NW-2026-0001", amount:99, status:"paid", due:"2026-12-01", tenant:"nile"},
+    {number:"NW-2026-0002", amount:29, status:"paid", due:"2026-12-03", tenant:"rowad"},
+    {number:"NW-2026-0003", amount:99, status:"overdue", due:"2026-12-10", tenant:"gulf"},
+    {number:"NW-2026-0004", amount:249, status:"paid", due:"2026-12-12", tenant:"bahr"},
+    {number:"NW-2026-0005", amount:29, status:"draft", due:"2026-12-28", tenant:"shifa"}
+  ],
+  audit:[
+    {t:"13:52", actor:"mona@nile.co", action:"Updated", entity:"Tenant"},
+    {t:"13:41", actor:"system", action:"Created", entity:"Invoice"},
+    {t:"12:18", actor:"ahmed@nile.co", action:"Created", entity:"NawatUser"},
+    {t:"11:03", actor:"khaled@gulf.sa", action:"Login", entity:"NawatUser"},
+    {t:"09:44", actor:"omar@bahr.eg", action:"Updated", entity:"Subscription"}
+  ],
+  chart:[12,9,14,11,16,13,18,15,21,17,23,19]
+});
+
+let st = load();
+function load(){
+  try{
+    const raw = localStorage.getItem("nawat.demo");
+    if(raw){ const p = JSON.parse(raw); return Object.assign(seed(), p); }
+  }catch(e){}
+  return seed();
+}
+function save(){ try{ localStorage.setItem("nawat.demo", JSON.stringify(st)); }catch(e){} }
+function t(k){ return (S[st.lang] && S[st.lang][k]) || (S.ar[k] || k); }
+function money(n){ return new Intl.NumberFormat("en-US", {maximumFractionDigits:0}).format(n); }
+function tenantLabel(x){ return st.lang === "ar" ? x.name : (x.nameEn || x.name); }
+
+/* ---------- code snippets ---------- */
+const CODE = {
+  dashboard:`// DashboardController.cs
+[Authorize]
+public class DashboardController : Controller
+{
+    public async Task<IActionResult> Index(CancellationToken ct)
+    {
+        // host sees everything, a tenant sees its own rows - the filter does it
+        ViewBag.Tenants = _tenant.IsHost
+            ? await _db.Tenants.IgnoreQueryFilters().CountAsync(ct)
+            : 1;
+        return View();
+    }
+}`,
+  tenants:`// TenantService.cs
+public async Task<Tenant> CreateAsync(CreateTenantRequest request, CancellationToken ct)
+{
+    var slug = request.Slug.Trim().ToLowerInvariant();
+    if (await _db.Tenants.IgnoreQueryFilters().AnyAsync(t => t.Slug == slug, ct))
+        throw new InvalidOperationException($"Tenant slug '{slug}' is already taken.");
+
+    var tenant = new Tenant { Name = request.Name, Slug = slug, PlanId = plan.Id };
+    _db.Tenants.Add(tenant);
+    _db.Subscriptions.Add(new Subscription { TenantId = tenant.Id, PlanId = plan.Id });
+    await _db.SaveChangesAsync(ct);   // audit rows are written in the same transaction
+    return tenant;
+}`,
+  users:`// NawatUserClaimsPrincipalFactory.cs
+protected override async Task<ClaimsIdentity> GenerateClaimsAsync(NawatUser user)
+{
+    var identity = await base.GenerateClaimsAsync(user);
+    if (user.TenantId is Guid tenantId)
+        identity.AddClaim(new Claim("tenant_id", tenantId.ToString()));
+
+    foreach (var roleName in await UserManager.GetRolesAsync(user))
+    {
+        var role = await RoleManager.FindByNameAsync(roleName);
+        foreach (var claim in await RoleManager.GetClaimsAsync(role))
+            if (claim.Type == Permissions.ClaimType && !identity.HasClaim(claim.Type, claim.Value))
+                identity.AddClaim(new Claim(Permissions.ClaimType, claim.Value));
+    }
+    return identity;
+}`,
+  plans:`// RequireFeatureAttribute.cs
+[RequireFeature("reports")]
+public IActionResult Reports() => View();
+
+// and the check itself
+public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
+{
+    var features = context.HttpContext.RequestServices.GetRequiredService<IFeatureService>();
+    if (await features.IsEnabledAsync(Feature)) return;
+    context.Result = new ViewResult { ViewName = "FeatureLocked", StatusCode = 402 };
+}`,
+  invoices:`// BillingController.cs - the gateway callback
+[AllowAnonymous]
+[HttpPost("/billing/webhook/paymob")]
+public async Task<IActionResult> PaymobWebhook([FromQuery] string? hmac, CancellationToken ct)
+{
+    using var reader = new StreamReader(Request.Body);
+    var raw = await reader.ReadToEndAsync(ct);
+    if (!_gateway.VerifyWebhookSignature(raw, hmac)) return Unauthorized();
+
+    await _billing.MarkPaidAsync(invoiceNumber, "paymob", ct);   // idempotent
+    return Ok();
+}`,
+  audit:`// AuditInterceptor.cs
+public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
+    DbContextEventData eventData, InterceptionResult<int> result, CancellationToken ct)
+{
+    foreach (var e in ChangeTracker.Entries<ITenantEntity>())
+        if (e.State is EntityState.Added && e.Entity.TenantId == Guid.Empty)
+            e.Entity.TenantId = _tenant.TenantId ?? throw new InvalidOperationException();
+
+    _db.AuditLog.Add(AuditLogEntry.From(entry, _user, _tenant, _ip));
+    return await base.SavingChangesAsync(eventData, result, ct);
+}`,
+  settings:`// SettingsController.cs
+[Authorize(Policy = Permissions.Settings.Manage)]
+public class SettingsController : Controller
+{
+    [HttpPost]
+    public async Task<IActionResult> Index(string name, string defaultCulture, string? billingEmail)
+    {
+        if (_tenant.TenantId is not Guid id) return Forbid();
+        var tenant = await _db.Tenants.IgnoreQueryFilters().FirstOrDefaultAsync(t => t.Id == id);
+        tenant.Name = name;
+        tenant.DefaultCulture = defaultCulture;
+        await _db.SaveChangesAsync();   // audited automatically
+        return RedirectToAction(nameof(Index));
+    }
+}`,
+  reports:`// The same action, once the plan includes the feature
+[RequireFeature("reports")]
+public IActionResult Reports() => View();
+
+// FeatureService reads the plan attached to the tenant
+public async Task<bool> IsEnabledAsync(string code, CancellationToken ct)
+{
+    if (_tenant.IsHost) return true;
+    var enabled = await GetEnabledAsync(ct);
+    return enabled.Contains(code, StringComparer.OrdinalIgnoreCase);
+}`
+};
+
+/* ---------- nav ---------- */
+const NAV = [
+  {id:"dashboard", icon:"▦"}, {id:"tenants", icon:"▤"}, {id:"users", icon:"◍"},
+  {id:"plans", icon:"◇"}, {id:"invoices", icon:"▭"}, {id:"audit", icon:"≡"}, {id:"settings", icon:"⚙"}
+];
+
+function renderNav(){
+  document.getElementById("nav").innerHTML = NAV.map(n => {
+    const on = st.route === n.id ? " on" : "";
+    return `<button class="${on.trim()}" onclick="go('${n.id}')"><span class="ico">${n.icon}</span>${t("nav_" + n.id)}</button>`;
+  }).join("") + `<button onclick="go('reports')"><span class="ico">▤</span>${t("reports")}${st.features.reports ? "" : `<span class="lock">${t("locked")}</span>`}</button>`;
+}
+
+/* ---------- views ---------- */
+function go(route){ st.route = route; save(); render(); }
+function render(){
+  document.documentElement.lang = st.lang;
+  document.documentElement.dir = st.lang === "ar" ? "rtl" : "ltr";
+  document.body.classList.toggle("dark", st.theme === "dark");
+  document.getElementById("lang-ar").classList.toggle("on", st.lang === "ar");
+  document.getElementById("lang-en").classList.toggle("on", st.lang === "en");
+  renderNav();
+  document.getElementById("crumbPage").textContent = t("nav_" + st.route) || t(st.route === "reports" ? "reports" : "nav_dashboard");
+  const view = document.getElementById("view");
+  const fn = {dashboard:viewDashboard, tenants:viewTenants, users:viewUsers, plans:viewPlans,
+              invoices:viewInvoices, audit:viewAudit, settings:viewSettings, reports:viewReports}[st.route] || viewDashboard;
+  view.innerHTML = fn() + `<div class="hint">${t("hint")}</div>`;
+  document.getElementById("code").textContent = CODE[st.route] || CODE.dashboard;
+  document.querySelectorAll("[data-t]").forEach(el => {
+    const v = t(el.getAttribute("data-t"));
+    if (v) el.innerHTML = v;
+  });
+}
+
+function head(title, sub, actions){
+  return `<div class="head"><div><h1>${title}</h1><p>${sub}</p></div><div class="a">${actions || ""}</div></div>`;
+}
+
+function viewDashboard(){
+  const active = st.tenants.filter(x => x.status === "active").length;
+  const mrr = st.tenants.reduce((a, x) => a + x.mrr, 0);
+  const users = st.tenants.reduce((a, x) => a + x.users, 0);
+  const overdue = st.invoices.filter(i => i.status === "overdue").length;
+  const months = st.lang === "ar"
+    ? ["ينا","فبر","مار","أبر","ماي","يون","يول","أغس","سبت","أكت","نوف","ديس"]
+    : ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const max = Math.max(...st.chart);
+  const bars = st.chart.map((v, i) => `<div class="c"><i style="height:${Math.round(v / max * 100)}%"></i><span>${months[i]}</span></div>`).join("");
+  const act = st.audit.slice(0, 5).map(a => `<div class="row"><span class="nm">${a.entity}</span><span class="rt sub">${a.actor}</span><span class="sub">${a.t}</span></div>`).join("");
+  return head(t("dash_title"), t("dash_sub"), `<button class="btn" onclick="openDrawer()"><span class="mono">{ }</span> ${t("code")}</button>
+      <button class="btn" onclick="go('tenants')">${t("nav_tenants")}</button>`)
+    + `<div class="grid g4">
+        <div class="card kpi"><div class="k">${t("kpi_tenants")}</div><div class="v">${money(active)}</div><div class="d">+2 ${t("thisMonth")}</div></div>
+        <div class="card kpi"><div class="k">${t("kpi_mrr")}</div><div class="v">$${money(mrr)}</div><div class="d">+12%</div></div>
+        <div class="card kpi"><div class="k">${t("kpi_users")}</div><div class="v">${money(users)}</div><div class="d">${t("across")}</div></div>
+        <div class="card kpi"><div class="k">${t("kpi_overdue")}</div><div class="v">${money(overdue)}</div><div class="d ${overdue ? "warn" : ""}">${overdue ? t("needs") : t("allGood")}</div></div>
+      </div>
+      <div class="grid g2" style="margin-top:12px">
+        <div class="card">
+          <h3>${t("plan_use")}</h3>
+          ${bar(t("users"), 18, 25)}
+          ${bar(t("storage"), 12, 20)}
+          ${bar(t("api"), 78, 100)}
+          <p class="sub" style="margin:10px 0 0">${t("plan_note")}</p>
+        </div>
+        <div class="card"><h3>${t("new_tenants")}</h3><div class="chart">${bars}</div></div>
+      </div>
+      <div class="card" style="margin-top:12px"><h3>${t("last")}</h3>${act}</div>`;
+}
+function bar(label, v, max){
+  return `<div style="margin-bottom:10px">
+    <div style="display:flex;font-size:11.5px;color:var(--muted)"><span>${label}</span><span class="mono" style="margin-inline-start:auto" dir="ltr">${money(v)} / ${money(max)}</span></div>
+    <div class="bar" style="margin-top:5px"><i style="width:${Math.round(v / max * 100)}%"></i></div></div>`;
+}
+
+function viewTenants(){
+  const q = (st.q || "").toLowerCase();
+  const rows = st.tenants.filter(x => !q || tenantLabel(x).toLowerCase().includes(q) || x.plan.includes(q))
+    .filter(x => !st.filter || st.filter === "all" || x.status === st.filter)
+    .map(x => `<tr>
+      <td><div style="font-weight:600">${tenantLabel(x)}</div><div class="sub mono">${x.slug}.nawat.app</div></td>
+      <td>${x.plan}</td><td>${money(x.users)}</td><td>$${money(x.mrr)}</td>
+      <td><span class="pill ${x.status === "trial" ? "trial" : ""}"><span class="dot"></span>${t(x.status)}</span></td>
+      <td class="sub">${x.created}</td>
+      <td style="text-align:end"><button class="btn sm" onclick="signInAs('${x.slug}')">${t("sign_in_as")}</button></td>
+    </tr>`).join("");
+  return head(t("tenants_title"), t("tenants_sub"),
+      `<button class="btn" onclick="openDrawer()"><span class="mono">{ }</span> ${t("code")}</button>
+       <button class="btn gold" onclick="newTenant()">+ ${t("new_tenant")}</button>`)
+    + `<div class="card" style="padding:12px 14px;margin-bottom:12px">
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="input" style="max-width:300px" placeholder="${t("search")}" value="${st.q || ""}" oninput="st.q=this.value;render();document.querySelector('.input').focus()" />
+          ${["all","active","trial"].map(f => `<button class="btn ${((st.filter||"all")===f)?"gold":""}" onclick="st.filter='${f}';save();render()">${t(f)}</button>`).join("")}
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table><thead><tr><th>${t("col_tenant")}</th><th>${t("col_plan")}</th><th>${t("col_users")}</th>
+        <th>${t("col_mrr")}</th><th>${t("col_status")}</th><th>${t("col_created")}</th><th></th></tr></thead>
+        <tbody>${rows}</tbody></table>
+      </div>
+      <p class="sub" style="margin-top:8px">${money(st.tenants.length)} ${t("tenants_count")}</p>`;
+}
+
+function viewUsers(){
+  const rows = st.users.map(u => `<tr>
+    <td>${u.email}</td><td>${u.role}</td><td class="mono sub">${u.tenant}</td>
+    <td class="sub">${u.last}</td>
+    <td><span class="pill ${u.active ? "" : "draft"}"><span class="dot"></span>${u.active ? t("active") : t("off")}</span></td>
+  </tr>`).join("");
+  return head(t("users_title"), t("users_sub"),
+      `<button class="btn" onclick="openDrawer()"><span class="mono">{ }</span> ${t("code")}</button>
+       <button class="btn gold" onclick="invite()">+ ${t("invite")}</button>`)
+    + `<div class="card" style="padding:0;overflow:hidden"><table>
+        <thead><tr><th>${t("col_user")}</th><th>${t("col_role")}</th><th>${t("col_tenant")}</th>
+        <th>${t("col_last")}</th><th>${t("col_state")}</th></tr></thead>
+        <tbody>${rows}</tbody></table></div>`;
+}
+
+function viewPlans(){
+  const plans = [
+    {code:"starter", name:"Starter", ar:"المبتدئ", price:29, users:3, features:["audit"]},
+    {code:"growth", name:"Growth", ar:"النمو", price:99, users:25, features:["audit","reports","api"]},
+    {code:"enterprise", name:"Enterprise", ar:"المؤسسات", price:249, users:0, features:["audit","reports","api","sso"]}
+  ];
+  const cards = plans.map(p => `<div class="pcard ${st.tenant.plan === p.code ? "on" : ""}">
+      <div style="display:flex;align-items:center;gap:8px"><b>${st.lang === "ar" ? p.ar : p.name}</b>
+      ${st.tenant.plan === p.code ? `<span class="pill" style="margin-inline-start:auto"><span class="dot"></span>${t("current")}</span>` : ""}</div>
+      <div class="amt">$${p.price}<span class="sub"> / ${st.lang === "ar" ? "شهر" : "mo"}</span></div>
+      <ul><li>${p.users ? money(p.users) + " " + t("users") : (st.lang === "ar" ? "بلا حدود" : "Unlimited")}</li>
+      ${p.features.map(f => `<li>${f}</li>`).join("")}</ul>
+      ${st.tenant.plan === p.code ? "" : `<button class="btn" style="width:100%;justify-content:center;margin-top:8px" onclick="switchPlan('${p.code}')">${t("choose")}</button>`}
+    </div>`).join("");
+  const switches = ["reports","api","audit","sso"].map(f => `<div class="row">
+      <span class="mono nm">${f}</span>
+      <span class="rt"><span class="sub">${st.features[f] ? t("on") : t("off")}</span>
+      <button class="sw ${st.features[f] ? "on" : ""}" onclick="toggleFeature('${f}')"></button></span></div>`).join("");
+  return head(t("plans_title"), t("plans_sub"), `<button class="btn" onclick="openDrawer()"><span class="mono">{ }</span> ${t("code")}</button>`)
+    + `<div class="grid g3">${cards}</div>
+       <div class="card" style="margin-top:12px"><h3>${t("features")}</h3>
+       <p class="sub" style="margin:0 0 8px">${t("features_sub")}</p>${switches}</div>`;
+}
+
+function viewReports(){
+  if(!st.features.reports){
+    return head(t("reports"), "") + `<div class="card" style="max-width:560px">
+      <span class="pill trial"><span class="dot"></span>${t("reportsLocked")}</span>
+      <p class="sub" style="margin-top:10px">${t("reportsBody")}</p>
+      <button class="btn gold" style="margin-top:10px" onclick="go('plans')">${t("goPlans")}</button></div>`;
+  }
+  return head(t("reports"), t("reportsBody"), `<button class="btn" onclick="openDrawer()"><span class="mono">{ }</span> ${t("code")}</button>`)
+    + `<div class="grid g3">
+        <div class="card kpi"><div class="k">${t("kpi_mrr")}</div><div class="v">$${money(st.tenants.reduce((a,x)=>a+x.mrr,0))}</div></div>
+        <div class="card kpi"><div class="k">${t("kpi_tenants")}</div><div class="v">${money(st.tenants.filter(x=>x.status==="active").length)}</div></div>
+        <div class="card kpi"><div class="k">${t("kpi_overdue")}</div><div class="v">${money(st.invoices.filter(i=>i.status==="overdue").length)}</div></div>
+      </div>
+      <div class="card" style="margin-top:12px"><h3>${t("plan_use")}</h3>
+      <div class="chart">${st.chart.map(v => `<div class="c"><i style="height:${Math.round(v/23*100)}%"></i><span></span></div>`).join("")}</div></div>`;
+}
+
+function viewInvoices(){
+  const rows = st.invoices.map(i => `<tr>
+    <td class="mono">${i.number}</td><td>$${money(i.amount)}</td>
+    <td><span class="pill ${i.status === "paid" ? "" : i.status === "overdue" ? "bad" : "draft"}"><span class="dot"></span>${t(i.status)}</span></td>
+    <td class="sub">${i.due}</td><td class="mono sub">${i.tenant}</td>
+    <td style="text-align:end">${i.status === "paid" ? "" : `<button class="btn sm" onclick="pay('${i.number}')">${t("pay")}</button>`}</td>
+  </tr>`).join("");
+  return head(t("inv_title"), t("inv_sub"), `<button class="btn" onclick="openDrawer()"><span class="mono">{ }</span> ${t("code")}</button>`)
+    + `<div class="card" style="padding:0;overflow:hidden"><table>
+      <thead><tr><th>${t("col_number")}</th><th>${t("col_amount")}</th><th>${t("col_status")}</th>
+      <th>${t("col_due")}</th><th>${t("col_tenant")}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function viewAudit(){
+  const rows = st.audit.map(a => `<tr>
+    <td class="sub">${a.t}</td><td>${a.actor}</td>
+    <td><span class="pill ${a.action === "Created" ? "" : a.action === "Login" ? "draft" : "trial"}">${a.action}</span></td>
+    <td class="mono">${a.entity}</td></tr>`).join("");
+  return head(t("audit_title"), t("audit_sub"), `<button class="btn" onclick="openDrawer()"><span class="mono">{ }</span> ${t("code")}</button>`)
+    + `<div class="card" style="padding:0;overflow:hidden"><table>
+      <thead><tr><th>${t("col_time")}</th><th>${t("col_actor")}</th><th>${t("col_action")}</th><th>${t("col_entity")}</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+}
+
+function viewSettings(){
+  return head(t("set_title"), t("set_sub"), `<button class="btn" onclick="openDrawer()"><span class="mono">{ }</span> ${t("code")}</button>`)
+    + `<div class="card" style="max-width:560px">
+      <div style="margin-bottom:12px"><label class="sub">${t("set_name")}</label>
+        <input class="input" id="setName" value="${st.tenant.name}" /></div>
+      <div style="margin-bottom:12px"><label class="sub">${t("set_lang")}</label>
+        <select class="input" id="setLang"><option value="ar" ${st.tenant.lang === "ar" ? "selected" : ""}>العربية</option>
+        <option value="en" ${st.tenant.lang === "en" ? "selected" : ""}>English</option></select></div>
+      <div style="margin-bottom:12px"><label class="sub">${t("set_billing")}</label>
+        <input class="input" id="setEmail" value="${st.tenant.email}" /></div>
+      <button class="btn gold" onclick="saveSettings()">${t("save")}</button>
+    </div>`;
+}
+
+/* ---------- actions ---------- */
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("on");
+  clearTimeout(window.__tt); window.__tt = setTimeout(() => el.classList.remove("on"), 1800);
+}
+function setLang(lang){ st.lang = lang; save(); render(); }
+function toggleTheme(){ st.theme = st.theme === "dark" ? "light" : "dark"; save(); render(); }
+function toggleFeature(f){
+  st.features[f] = !st.features[f];
+  if(st.route === "reports" && !st.features.reports) st.route = "plans";
+  save(); render();
+}
+function switchPlan(code){
+  st.tenant.plan = code;
+  st.features = {reports:code !== "starter", api:code !== "starter", audit:true, sso:code === "enterprise"};
+  save(); render(); toast(t("switched"));
+}
+function pay(number){
+  const inv = st.invoices.find(i => i.number === number);
+  if(!inv) return;
+  inv.status = "paid";
+  st.audit.unshift({t:now(), actor:"system", action:"Payment", entity:"Invoice"});
+  save(); render(); toast(t("paidToast"));
+}
+function signInAs(slug){
+  const x = st.tenants.find(t2 => t2.slug === slug);
+  if(!x) return;
+  st.tenant.name = x.name; st.tenant.nameEn = x.nameEn;
+  save(); render(); toast(tenantLabel(x));
+}
+function invite(){
+  const n = st.users.length + 1;
+  st.users.push({email:"user" + n + "@nile.co", role:"Member", tenant:"nile", last:"—", active:false});
+  st.audit.unshift({t:now(), actor:"mona@nile.co", action:"Created", entity:"NawatUser"});
+  save(); render(); toast(t("invited"));
+}
+function newTenant(){
+  document.getElementById("modalBox").innerHTML = `
+    <h3>${t("add_tenant_title")}</h3>
+    <div style="margin-bottom:10px"><label class="sub">${t("name")}</label><input class="input" id="ntName" /></div>
+    <div style="margin-bottom:10px"><label class="sub">${t("slug")}</label><input class="input mono" id="ntSlug" placeholder="acme" /></div>
+    <div style="margin-bottom:10px"><label class="sub">${t("plan")}</label>
+      <select class="input" id="ntPlan"><option value="starter">starter</option><option value="growth" selected>growth</option><option value="enterprise">enterprise</option></select></div>
+    <div class="acts"><button class="btn" onclick="closeModal()">${t("cancel")}</button>
+      <button class="btn gold" onclick="createTenant()">${t("create")}</button></div>`;
+  document.getElementById("modal").classList.add("on");
+  setTimeout(() => document.getElementById("ntName").focus(), 50);
+}
+function closeModal(){ document.getElementById("modal").classList.remove("on"); }
+function createTenant(){
+  const name = document.getElementById("ntName").value.trim() || "New tenant";
+  const slug = (document.getElementById("ntSlug").value.trim() || "acme" + (st.tenants.length + 1)).toLowerCase();
+  const plan = document.getElementById("ntPlan").value;
+  const price = plan === "starter" ? 29 : plan === "growth" ? 99 : 249;
+  st.tenants.push({name:name, nameEn:name, slug:slug, plan:plan, users:1, mrr:price, status:"trial", created:today()});
+  st.audit.unshift({t:now(), actor:"admin@nawat.local", action:"Created", entity:"Tenant"});
+  save(); closeModal(); render(); toast(t("created"));
+}
+function saveSettings(){
+  st.tenant.name = document.getElementById("setName").value;
+  st.tenant.nameEn = st.tenant.name;
+  st.tenant.lang = document.getElementById("setLang").value;
+  st.tenant.email = document.getElementById("setEmail").value;
+  st.audit.unshift({t:now(), actor:"mona@nile.co", action:"Updated", entity:"Tenant"});
+  save(); render(); toast(t("saved"));
+}
+function openDrawer(){ st.drawer = true; document.getElementById("drawer").classList.add("open"); document.getElementById("scrim").classList.add("on"); }
+function closeDrawer(){ st.drawer = false; document.getElementById("drawer").classList.remove("open"); document.getElementById("scrim").classList.remove("on"); }
+function now(){ const d = new Date(); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); }
+function today(){ const d = new Date(); return d.toISOString().slice(0,10); }
+document.addEventListener("keydown", e => { if(e.key === "Escape"){ closeDrawer(); closeModal(); } });
+
+render();
+</script>
+</body>
+</html>
